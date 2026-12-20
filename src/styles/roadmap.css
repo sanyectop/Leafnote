@@ -1,0 +1,564 @@
+/* ==========================================================================
+   Leafnote · 路线图
+   ========================================================================== */
+
+.roadmap-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 12px 8px;
+  overflow-y: auto;
+}
+
+/* ---------- Growth index card ---------- */
+
+.progress-card {
+  position: relative;
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "main stats"
+    "track track";
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 7px;
+  padding: 9px 11px 10px 12px;
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  background: linear-gradient(
+    135deg,
+    var(--surface) 42%,
+    color-mix(in srgb, var(--accent-soft) 82%, var(--surface)) 150%
+  );
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
+}
+.progress-card::after {
+  content: "";
+  position: absolute;
+  top: -34px;
+  right: -22px;
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  box-shadow: 0 0 0 13px color-mix(in srgb, var(--accent) 5%, transparent);
+  pointer-events: none;
+}
+.progress-main {
+  grid-area: main;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.progress-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-2);
+}
+.progress-label > svg {
+  color: var(--mint-strong);
+}
+.progress-label-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 9px;
+  font-weight: 650;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.progress-label-en {
+  color: var(--faint);
+  font-family: var(--font-mono);
+  font-size: 6px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  line-height: 1.2;
+}
+.progress-number {
+  display: flex;
+  align-items: baseline;
+  gap: 1px;
+  margin-left: 1px;
+}
+.progress-value {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+.progress-unit {
+  margin-left: 1px;
+  color: var(--accent-strong);
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+}
+.progress-stats {
+  grid-area: stats;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.progress-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.progress-stat strong {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.progress-stat strong.progress-done {
+  color: var(--mint-strong);
+}
+.progress-stat strong.progress-doing {
+  color: var(--accent-strong);
+}
+.progress-stat span {
+  color: var(--muted);
+  font-size: 8px;
+  white-space: nowrap;
+}
+.progress-track-row {
+  grid-area: track;
+  position: relative;
+  z-index: 1;
+}
+.progress-bar {
+  height: 5px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--surface-3) 80%, var(--surface));
+  box-shadow: inset 0 1px 1px rgba(30, 32, 80, 0.06);
+  overflow: hidden;
+}
+.progress-fill {
+  position: relative;
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent-strong) 0%, var(--accent) 52%, var(--mint) 112%);
+  box-shadow: 0 0 8px -1px color-mix(in srgb, var(--accent) 55%, transparent);
+  transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.progress-fill::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  right: 1.5px;
+  width: 3px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+/* ---------- Project selector (mirrors the notes rail) ---------- */
+
+.project-rail-row {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: -2px;
+  padding-right: 1px;
+}
+.project-rail {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 0;
+  padding: 1px 1px 2px;
+}
+.project-tool-pill {
+  width: 27px;
+  padding: 0;
+  gap: 0;
+  justify-content: center;
+  color: var(--muted);
+}
+.project-tool-pill:hover {
+  color: var(--accent-strong);
+}
+.project-tool-pill svg {
+  flex-shrink: 0;
+}
+
+/* ---------- Timeline ---------- */
+
+.timeline {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.timeline-item {
+  position: relative;
+  padding-left: 26px;
+}
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: 8.25px;
+  top: 25px;
+  bottom: -13px;
+  width: 1.5px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--line-strong), var(--line-soft));
+}
+.timeline-item:last-child::before {
+  display: none;
+}
+.timeline-marker {
+  position: absolute;
+  left: 0;
+  top: 12px;
+  z-index: 1;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1.5px solid var(--line-strong);
+  box-shadow: 0 2px 5px -2px rgba(55, 60, 140, 0.2);
+}
+.timeline-marker.status-todo .marker-num {
+  font-family: var(--font-mono);
+  font-size: 6.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  transform: translateY(0.3px);
+}
+.timeline-marker.status-doing {
+  border-color: color-mix(in srgb, var(--accent) 75%, var(--line));
+  background: var(--surface);
+}
+.marker-pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-strong);
+  animation: markerPulse 1.9s ease-out infinite;
+}
+.timeline-marker.status-done {
+  color: var(--task-check-ink);
+  border-color: transparent;
+  background: linear-gradient(150deg, var(--mint), var(--mint-strong));
+  box-shadow: 0 3px 7px -3px color-mix(in srgb, var(--mint) 62%, transparent);
+}
+
+.milestone-card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 7px 9px 7px 10px;
+  text-align: left;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(35, 37, 86, 0.03), 0 6px 14px -11px rgba(63, 67, 148, 0.26);
+  transition: transform 0.18s ease, box-shadow 0.22s ease, border-color 0.22s ease,
+    background 0.22s ease;
+}
+.milestone-card:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--accent) 32%, var(--line));
+  box-shadow: var(--card-shadow-hover);
+}
+.milestone-card:active {
+  transform: scale(0.988);
+}
+.milestone-card.status-doing {
+  border-color: color-mix(in srgb, var(--accent) 34%, var(--line));
+  background: linear-gradient(
+    135deg,
+    var(--surface) 50%,
+    color-mix(in srgb, var(--accent-soft) 70%, var(--surface)) 155%
+  );
+}
+.milestone-card.status-done {
+  background: color-mix(in srgb, var(--surface) 74%, var(--surface-2));
+}
+.milestone-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.milestone-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 15px;
+  letter-spacing: -0.005em;
+}
+.milestone-card.status-done .milestone-title {
+  color: var(--ink-2);
+}
+.status-chip {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: var(--status-soft);
+  color: var(--status-strong);
+  font-size: 8px;
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+}
+.chip-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--status-color);
+}
+.status-chip.status-todo .chip-dot {
+  background: var(--faint);
+}
+.status-chip.status-done .chip-dot {
+  background: var(--mint-strong);
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--mint) 20%, transparent);
+}
+.status-chip.status-doing {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+.milestone-preview {
+  margin-top: 1px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 9.5px;
+  line-height: 13px;
+}
+.milestone-preview.is-empty {
+  color: var(--faint);
+  font-style: italic;
+}
+.milestone-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 11px;
+  margin-top: 3px;
+  color: var(--faint);
+  font-size: 8px;
+  line-height: 1;
+}
+.meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.5px;
+  white-space: nowrap;
+}
+.meta-item.mono {
+  color: var(--accent-strong);
+  font-family: var(--font-mono);
+  font-size: 7px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+/* ---------- Milestone detail overlay ---------- */
+
+.status-seg {
+  flex: 1;
+  min-width: 0;
+  gap: 1px;
+  padding: 2px;
+}
+.status-seg .seg-btn {
+  flex: 1;
+  height: 23px;
+  padding: 0 4px;
+  gap: 3px;
+  font-size: 9px;
+}
+.seg-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--status-color);
+  opacity: 0.62;
+  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.seg-btn.is-active .seg-dot {
+  opacity: 1;
+  transform: scale(1.18);
+}
+.status-seg .seg-btn.is-active {
+  color: var(--status-strong);
+  border-color: color-mix(in srgb, var(--status-color) 32%, transparent);
+  background: var(--seg-active-bg);
+}
+
+.date-field {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 27px;
+  padding: 0 5px 0 6px;
+  border-radius: 8px;
+  border: 1px solid var(--line-soft);
+  background: var(--surface-2);
+  color: var(--muted);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.date-field:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+  background: var(--surface);
+}
+.date-field svg {
+  color: var(--faint);
+}
+.date-field input {
+  width: 79px;
+  height: 100%;
+  padding: 0;
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  cursor: pointer;
+}
+.date-field input::-webkit-calendar-picker-indicator {
+  width: 10px;
+  height: 10px;
+  margin-left: 0;
+  padding: 0;
+  opacity: 0.45;
+  cursor: pointer;
+}
+:root[data-theme="dark"] .date-field input::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  opacity: 0.55;
+}
+
+/* ---------- Project create / edit dialog ---------- */
+
+.project-dialog-backdrop {
+  padding: 20px;
+}
+.project-dialog {
+  width: 252px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  text-align: left;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: 0 24px 52px -18px rgba(20, 22, 60, 0.5), inset 0 1px 0 var(--dock-highlight);
+  animation: dialogIn 0.28s cubic-bezier(0.22, 1.2, 0.36, 1);
+}
+.project-dialog-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.project-dialog-icon {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: var(--accent-strong);
+  background: linear-gradient(
+    145deg,
+    var(--accent-soft),
+    color-mix(in srgb, var(--mint-soft) 45%, var(--accent-soft))
+  );
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
+}
+.project-dialog-heading {
+  flex: 1;
+  min-width: 0;
+}
+.project-dialog-title {
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.project-dialog-sub {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 8.5px;
+  line-height: 1.4;
+}
+.project-dialog-input {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: -0.005em;
+  caret-color: var(--accent-strong);
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+.project-dialog-input::placeholder {
+  color: var(--faint);
+  font-weight: 560;
+}
+.project-dialog-input:focus {
+  border-color: color-mix(in srgb, var(--accent) 48%, var(--line));
+  background: var(--surface);
+  box-shadow: 0 0 0 3px var(--accent-tint);
+}
+.project-dialog-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+@keyframes markerPulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 52%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 5px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}

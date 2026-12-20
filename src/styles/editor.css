@@ -1,0 +1,317 @@
+/* ==========================================================================
+   Leafnote · WYSIWYG Markdown editor
+   ========================================================================== */
+
+.md-editor {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.md-editor-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 8px 12px 8px;
+  overscroll-behavior: contain;
+}
+.md-editor-content .ProseMirror {
+  min-height: 100%;
+  outline: none;
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: var(--editor-size);
+  line-height: var(--editor-line);
+  caret-color: var(--accent-strong);
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  user-select: text;
+  cursor: text;
+  transition: font-size 0.2s ease;
+}
+.md-editor-content .ProseMirror > *:first-child {
+  margin-top: 0;
+}
+.md-editor-content .ProseMirror > *:last-child {
+  margin-bottom: 0;
+}
+
+/* Placeholder */
+.md-editor-content .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--faint);
+  font-weight: 400;
+  pointer-events: none;
+}
+
+/* Typography */
+.md-editor-content .ProseMirror p {
+  margin: 0 0 0.42em;
+}
+.md-editor-content .ProseMirror h1,
+.md-editor-content .ProseMirror h2,
+.md-editor-content .ProseMirror h3 {
+  color: var(--ink);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.md-editor-content .ProseMirror h1 {
+  margin: 0.5em 0 0.3em;
+  font-size: 1.42em;
+  line-height: 1.34;
+}
+.md-editor-content .ProseMirror h2 {
+  margin: 0.45em 0 0.26em;
+  font-size: 1.22em;
+  line-height: 1.38;
+}
+.md-editor-content .ProseMirror h3 {
+  margin: 0.42em 0 0.22em;
+  font-size: 1.08em;
+  line-height: 1.42;
+}
+.md-editor-content .ProseMirror strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+.md-editor-content .ProseMirror em {
+  font-style: italic;
+}
+.md-editor-content .ProseMirror s {
+  opacity: 0.68;
+}
+.md-editor-content .ProseMirror a {
+  color: var(--accent-strong);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 46%, transparent);
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* Pasted images & file attachments */
+.md-editor-content .ProseMirror img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 6px 0;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 20px -14px rgba(40, 46, 130, 0.45);
+  user-select: none;
+}
+.md-editor-content .ProseMirror img.ProseMirror-selectednode {
+  outline: 2px solid color-mix(in srgb, var(--accent) 78%, transparent);
+  outline-offset: 2px;
+}
+.md-editor-content .ProseMirror a[href^="data:"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  margin: 1px 1px;
+  padding: 2px 7px 2px 6px;
+  border-radius: 7px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 0.88em;
+  font-weight: 550;
+  line-height: 1.4;
+  text-decoration: none;
+  vertical-align: baseline;
+  cursor: pointer;
+  word-break: break-all;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+.md-editor-content .ProseMirror a[href^="data:"]::before {
+  content: "📎";
+  flex-shrink: 0;
+  font-size: 0.86em;
+  line-height: 1;
+}
+.md-editor-content .ProseMirror a[href^="data:"]:hover {
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+/* Lists */
+.md-editor-content .ProseMirror ul,
+.md-editor-content .ProseMirror ol {
+  margin: 0.28em 0 0.46em;
+  padding-left: 1.32em;
+}
+.md-editor-content .ProseMirror ul {
+  list-style: disc;
+}
+.md-editor-content .ProseMirror ol {
+  list-style: decimal;
+}
+.md-editor-content .ProseMirror li {
+  margin: 0.14em 0;
+  padding-left: 0.08em;
+}
+.md-editor-content .ProseMirror li p {
+  margin: 0;
+}
+.md-editor-content .ProseMirror li::marker {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* Task list */
+.md-editor-content .ProseMirror ul[data-type="taskList"] {
+  margin: 0.34em 0 0.5em;
+  padding-left: 0;
+  list-style: none;
+}
+.md-editor-content .ProseMirror ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0.24em 0;
+  padding-left: 0;
+}
+.md-editor-content .ProseMirror ul[data-type="taskList"] li > label {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  margin-top: 0.31em;
+  user-select: none;
+  cursor: pointer;
+}
+.md-editor-content .ProseMirror ul[data-type="taskList"] li > label span {
+  display: none;
+}
+.md-editor-content .ProseMirror ul[data-type="taskList"] li > label input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin: 0;
+  border-radius: 4px;
+  border: 1.4px solid var(--line-strong);
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+}
+.md-editor-content .ProseMirror ul[data-type="taskList"] li > label input[type="checkbox"]:hover {
+  border-color: var(--accent);
+  transform: scale(1.08);
+}
+.md-editor-content .ProseMirror ul[data-type="taskList"] li > label input[type="checkbox"]:checked {
+  border-color: transparent;
+  background: var(--task-check-bg);
+  box-shadow: 0 2px 4px -1px color-mix(in srgb, var(--accent-strong) 45%, transparent);
+}
+.md-editor-content .ProseMirror ul[data-type="taskList"] li > label input[type="checkbox"]:checked::after {
+  content: "";
+  width: 3.5px;
+  height: 6.5px;
+  margin-top: -1.5px;
+  border-right: 1.6px solid var(--task-check-ink);
+  border-bottom: 1.6px solid var(--task-check-ink);
+  transform: rotate(42deg);
+}
+.md-editor-content .ProseMirror ul[data-type="taskList"] li > div {
+  flex: 1;
+  min-width: 0;
+}
+.md-editor-content .ProseMirror ul[data-type="taskList"] li[data-checked="true"] > div {
+  color: var(--faint);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--faint) 55%, transparent);
+}
+.md-editor-content .ProseMirror ul[data-type="taskList"] li[data-checked="true"] > div strong {
+  color: var(--faint);
+}
+
+/* Quote, code, rule */
+.md-editor-content .ProseMirror blockquote {
+  margin: 0.48em 0;
+  padding: 4px 8px 4px 10px;
+  border-left: 2.5px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  background: linear-gradient(90deg, var(--accent-tint), transparent 88%);
+  color: var(--ink-2);
+}
+.md-editor-content .ProseMirror blockquote p {
+  margin: 0;
+}
+.md-editor-content .ProseMirror code {
+  padding: 1.5px 4px;
+  border-radius: 5px;
+  background: var(--surface-3);
+  color: var(--accent-strong);
+  font-family: var(--font-mono);
+  font-size: 0.87em;
+}
+.md-editor-content .ProseMirror pre {
+  margin: 0.5em 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--code-bg);
+  color: var(--code-ink);
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  line-height: 1.55;
+  overflow-x: auto;
+}
+.md-editor-content .ProseMirror pre code {
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+}
+.md-editor-content .ProseMirror hr {
+  margin: 0.7em 0;
+  border: none;
+  border-top: 1px dashed var(--line-strong);
+}
+.md-editor-content .ProseMirror hr.ProseMirror-selectednode {
+  border-top-color: var(--accent);
+}
+
+/* Toolbar */
+.editor-toolbar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 1.5px;
+  padding: 5px 7px 6px;
+  border-top: 1px solid var(--line-soft);
+  background: var(--toolbar-bg);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.editor-toolbar::-webkit-scrollbar {
+  display: none;
+}
+.tool-btn {
+  width: 25px;
+  height: 25px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  transition: background 0.16s ease, color 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
+}
+.tool-btn:hover {
+  background: var(--accent-tint);
+  color: var(--ink);
+}
+.tool-btn:active {
+  transform: scale(0.9);
+}
+.tool-btn.is-active {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent);
+}

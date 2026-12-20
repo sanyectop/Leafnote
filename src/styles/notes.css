@@ -1,0 +1,143 @@
+/* ==========================================================================
+   Leafnote · 随手记
+   ========================================================================== */
+
+.notes-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 12px 8px;
+}
+
+.note-rail {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 5px;
+  padding: 1px 1px 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.note-rail::-webkit-scrollbar {
+  display: none;
+}
+.note-pill {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 27px;
+  max-width: 128px;
+  padding: 0 9px 0 7px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--surface) 46%, transparent);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 560;
+  transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease,
+    box-shadow 0.22s ease, transform 0.15s ease;
+}
+.note-pill:hover {
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  color: var(--ink-2);
+}
+.note-pill:active {
+  transform: scale(0.96);
+}
+.note-pill-index {
+  color: var(--faint);
+  font-family: var(--font-mono);
+  font-size: 7px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+.note-pill-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.note-pill.is-active {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+  box-shadow: 0 3px 9px -5px rgba(58, 62, 140, 0.32), inset 0 1px 0 var(--dock-highlight);
+}
+.note-pill.is-active .note-pill-index {
+  color: var(--accent-strong);
+}
+
+.note-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
+  animation: cardIn 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.note-head {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 6px 6px 12px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.note-title-input {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  caret-color: var(--accent-strong);
+}
+.note-title-input::placeholder {
+  color: var(--faint);
+  font-weight: 650;
+}
+.save-state {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 3.5px;
+  margin-right: 1px;
+  color: var(--faint);
+  font-size: 8.5px;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.save-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--mint);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mint) 18%, transparent);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+.save-state.is-saving {
+  color: var(--muted);
+}
+.save-state.is-saving .save-dot {
+  background: var(--amber);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--amber) 20%, transparent);
+  animation: pulse 1s ease-in-out infinite;
+}
+.save-state.is-error {
+  color: var(--rose-strong);
+}
+.save-state.is-error .save-dot {
+  background: var(--rose);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--rose) 20%, transparent);
+}
+
+.notes-page .empty-card {
+  min-height: 0;
+}

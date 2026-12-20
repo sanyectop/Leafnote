@@ -1,0 +1,685 @@
+/* ==========================================================================
+   Leafnote · 图表（节点工作流画布）
+   ========================================================================== */
+
+.graph-page .page-head {
+  padding: 7px 10px 5px 12px;
+  gap: 6px;
+}
+.graph-actions {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.graph-actions > * {
+  animation: popIn 0.24s cubic-bezier(0.22, 1.3, 0.36, 1);
+}
+.graph-view-tools {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 1px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(35, 37, 86, 0.04);
+}
+.view-tool-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-2);
+  transition: background 0.18s ease, color 0.18s ease, transform 0.15s ease,
+    box-shadow 0.18s ease;
+}
+.view-tool-btn:hover {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+.view-tool-btn:active {
+  transform: scale(0.9);
+}
+.view-tool-btn.is-active {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.graph-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.graph-canvas {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  border: none;
+  border-radius: 0;
+  background-color: var(--surface-2);
+  background-image:
+    radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 1.15px),
+    var(--canvas-bg);
+  background-size: 12px 12px, 100% 100%;
+  background-position: var(--pan-x, 0px) var(--pan-y, 0px), 0 0;
+  box-shadow: none;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.graph-canvas.is-connecting {
+  cursor: crosshair;
+}
+.graph-canvas.is-panning {
+  cursor: grabbing;
+}
+.canvas-meta {
+  position: absolute;
+  right: 10px;
+  bottom: 9px;
+  z-index: 20;
+  color: var(--faint);
+  font-family: var(--font-mono);
+  font-size: 6.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  opacity: 0.75;
+  pointer-events: none;
+}
+/* ---------- Edges ---------- */
+
+.graph-world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  will-change: transform;
+}
+.graph-svg {
+  position: absolute;
+  left: -8000px;
+  top: -8000px;
+  z-index: 1;
+  width: 16000px;
+  height: 16000px;
+  overflow: visible;
+  pointer-events: none;
+}
+.edge-base {
+  fill: none;
+  stroke: color-mix(in srgb, var(--accent) 52%, transparent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.2s ease, stroke-width 0.2s ease;
+}
+.edge-flow {
+  fill: none;
+  stroke: color-mix(in srgb, var(--mint) 82%, var(--accent));
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 2 9;
+  opacity: 0.92;
+  pointer-events: none;
+  animation: edgeFlow 1.5s linear infinite;
+}
+.edge-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+.edge-group.is-selected .edge-base {
+  stroke: var(--accent-strong);
+  stroke-width: 2.3;
+}
+.edge-group.is-selected .edge-flow {
+  stroke: var(--accent-strong);
+  stroke-dasharray: 4 6;
+  opacity: 0.96;
+}
+.edge-draft {
+  pointer-events: none;
+}
+.edge-draft-line {
+  fill: none;
+  stroke: var(--accent-strong);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-dasharray: 4 4;
+  animation: edgeFlow 0.9s linear infinite;
+}
+.edge-draft-dot {
+  fill: var(--surface);
+  stroke: var(--accent-strong);
+  stroke-width: 2;
+}
+
+/* ---------- Nodes ---------- */
+
+.graph-node {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  width: 124px;
+  height: 76px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(35, 37, 86, 0.05), 0 8px 16px -10px rgba(52, 57, 138, 0.36);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  will-change: transform;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease,
+    opacity 0.2s ease;
+}
+.graph-node::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 13px;
+  bottom: 13px;
+  width: 2.5px;
+  border-radius: 0 3px 3px 0;
+  background: var(--kind-color);
+  opacity: 0.9;
+  pointer-events: none;
+}
+.graph-node:hover {
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--line));
+  box-shadow: 0 2px 4px rgba(35, 37, 86, 0.05), 0 10px 20px -10px rgba(52, 57, 138, 0.42);
+}
+.graph-node.is-selected {
+  z-index: 4;
+  border-color: color-mix(in srgb, var(--accent) 68%, var(--line));
+  box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--accent) 24%, transparent),
+    0 12px 22px -10px rgba(60, 68, 180, 0.45);
+}
+.graph-node.is-dragging {
+  z-index: 6;
+  cursor: grabbing;
+  box-shadow: 0 18px 30px -12px rgba(40, 45, 130, 0.5),
+    0 0 0 2.5px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+.graph-node.is-source {
+  z-index: 5;
+  border-color: var(--accent);
+  animation: sourceGlow 1.7s ease-in-out infinite;
+}
+.graph-canvas.is-connecting .graph-node:not(.is-source) {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+}
+.graph-canvas.is-connecting .graph-node:not(.is-source):hover {
+  border-style: solid;
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--surface) 88%, var(--accent-soft));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 20%, transparent),
+    0 8px 16px -10px rgba(60, 68, 180, 0.4);
+}
+
+/* Corner labels */
+
+.node-index {
+  position: absolute;
+  top: 4px;
+  right: 7px;
+  z-index: 5;
+  color: var(--faint);
+  font-family: var(--font-mono);
+  font-size: 6.5px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  pointer-events: none;
+}
+.node-kind {
+  position: absolute;
+  right: 7px;
+  bottom: 4px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 3.5px;
+  color: var(--kind-strong);
+  font-size: 8px;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.node-kind-dot {
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  background: var(--kind-color);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--kind-color) 18%, transparent);
+}
+
+/* Title & preview */
+
+.node-title {
+  position: absolute;
+  left: 10px;
+  right: 7px;
+  top: 17px;
+  z-index: 2;
+  height: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 15px;
+  letter-spacing: -0.01em;
+  pointer-events: none;
+}
+.node-preview {
+  position: absolute;
+  left: 10px;
+  right: 7px;
+  top: 33px;
+  z-index: 2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  height: 23px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 11.5px;
+  word-break: break-word;
+  pointer-events: none;
+}
+.node-preview > * {
+  display: inline !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  background: none !important;
+  color: inherit !important;
+  font-family: inherit !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  line-height: inherit !important;
+  letter-spacing: inherit !important;
+  text-decoration: none !important;
+  list-style: none !important;
+}
+.node-preview li {
+  display: inline !important;
+}
+.node-preview img {
+  display: inline-block !important;
+  max-width: 18px !important;
+  max-height: 11px !important;
+  border-radius: 2px !important;
+  object-fit: cover;
+  vertical-align: middle;
+}
+.node-preview a[href^="data:"]::before {
+  content: "📎 ";
+}
+.node-preview li::before {
+  content: "· ";
+  color: var(--kind-color);
+  font-weight: 700;
+}
+.node-preview strong {
+  color: var(--ink-2) !important;
+  font-weight: 750 !important;
+}
+.node-preview em {
+  font-style: italic !important;
+}
+.node-preview code {
+  font-family: var(--font-mono) !important;
+}
+.node-preview input {
+  display: none !important;
+}
+.node-preview.is-empty {
+  color: var(--faint);
+  font-style: italic;
+}
+
+/* ---------- Input / Output slots ---------- */
+
+.node-slot-strip {
+  position: absolute;
+  z-index: 7;
+  height: 15px;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overscroll-behavior: contain;
+}
+.node-slot-strip::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+.node-slot-strip.input-row {
+  top: 1px;
+  left: 3px;
+  right: 26px;
+}
+.node-slot-strip.output-row {
+  bottom: 1px;
+  left: 3px;
+  right: 38px;
+}
+
+.node-slot {
+  flex: 0 0 14px;
+  width: 14px;
+  height: 15px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  transition: background 0.16s ease;
+}
+.node-slot:hover {
+  background: color-mix(in srgb, var(--kind-color) 11%, transparent);
+}
+.node-slot.slot-in {
+  cursor: pointer;
+}
+
+/* Input slot: square */
+.slot-square {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 2.5px;
+  border: 1.4px solid color-mix(in srgb, var(--kind-color) 56%, var(--line-strong));
+  background: var(--surface);
+  transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.2s ease,
+    transform 0.18s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.node-slot.slot-in.is-empty:hover .slot-square {
+  border-color: var(--kind-strong);
+  transform: scale(1.14);
+}
+.node-slot.slot-in.is-occupied .slot-square {
+  border-color: transparent;
+  background: linear-gradient(
+    145deg,
+    var(--kind-color),
+    color-mix(in srgb, var(--kind-color) 72%, #ffffff)
+  );
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--kind-color) 22%, transparent),
+    0 0 7px color-mix(in srgb, var(--kind-color) 58%, transparent);
+}
+.node-slot.slot-in.is-occupied:hover .slot-square {
+  transform: scale(1.14);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--kind-color) 28%, transparent),
+    0 0 9px color-mix(in srgb, var(--kind-color) 72%, transparent);
+}
+
+/* Empty input slot highlighted while linking / hovering during drag */
+.node-slot.slot-in.is-empty.is-target .slot-square,
+.graph-canvas.is-connecting
+  .graph-node:not(.is-source):hover
+  .node-slot.slot-in.is-empty
+  .slot-square {
+  border-color: var(--accent-strong);
+  background: color-mix(in srgb, var(--accent) 30%, var(--surface));
+  box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--accent) 24%, transparent),
+    0 0 8px color-mix(in srgb, var(--accent) 58%, transparent);
+  transform: scale(1.18);
+}
+
+/* Hovering an occupied input slot while dragging a link */
+.node-slot.slot-in.is-reject .slot-square {
+  border-color: var(--rose-strong);
+  background: var(--rose-soft);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--rose) 28%, transparent);
+  transform: scale(1.08);
+}
+
+/* Output slot: downward triangle */
+.slot-out.is-empty {
+  cursor: crosshair;
+}
+.slot-triangle {
+  display: block;
+  width: 10px;
+  height: 9px;
+  overflow: visible;
+  transition: transform 0.18s cubic-bezier(0.3, 1.4, 0.5, 1), filter 0.2s ease;
+}
+.slot-out .slot-triangle path {
+  fill: var(--surface);
+  stroke: color-mix(in srgb, var(--kind-color) 62%, var(--line-strong));
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+  transition: fill 0.18s ease, stroke 0.18s ease;
+}
+.slot-out.is-empty:hover .slot-triangle,
+.slot-out.is-empty.is-linking .slot-triangle {
+  transform: translateY(1.2px) scale(1.14);
+}
+.slot-out.is-empty:hover .slot-triangle path,
+.slot-out.is-empty.is-linking .slot-triangle path {
+  fill: color-mix(in srgb, var(--kind-color) 26%, var(--surface));
+  stroke: var(--kind-color);
+}
+.slot-out.is-occupied .slot-triangle path {
+  fill: var(--kind-color);
+  stroke: var(--kind-color);
+}
+.slot-out.is-occupied .slot-triangle {
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--kind-color) 68%, transparent));
+}
+.slot-out.is-occupied:hover .slot-triangle {
+  transform: translateY(0.8px) scale(1.16);
+}
+.slot-out.is-empty.is-linking .slot-triangle {
+  animation: slotLinkPulse 1.3s ease-in-out infinite;
+}
+
+/* ---------- Empty state ---------- */
+
+.graph-empty {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 16px 22px;
+  text-align: center;
+  pointer-events: none;
+}
+.graph-empty .btn-primary {
+  pointer-events: auto;
+}
+
+/* ---------- Node kind picker ---------- */
+
+.kind-picker {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 10px;
+  border: 1px solid var(--line-soft);
+  background: var(--seg-track);
+}
+.kind-option {
+  flex: 1;
+  height: 23px;
+  padding: 0 4px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3.5px;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease,
+    box-shadow 0.2s ease, transform 0.15s ease;
+}
+.kind-option:hover {
+  color: var(--ink);
+}
+.kind-option:active {
+  transform: scale(0.96);
+}
+.kind-option .kind-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--kind-color);
+  opacity: 0.7;
+  transition: opacity 0.2s ease, box-shadow 0.2s ease;
+}
+.kind-option.is-active {
+  color: var(--kind-strong);
+  background: var(--seg-active-bg);
+  border-color: color-mix(in srgb, var(--kind-color) 34%, transparent);
+  box-shadow: var(--seg-active-shadow);
+}
+.kind-option.is-active .kind-dot {
+  opacity: 1;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--kind-color) 20%, transparent);
+}
+.kind-en {
+  margin-left: 2px;
+  color: var(--faint);
+  font-size: 7px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+
+/* ---------- Horizontal slot layout (left-in / right-out) ---------- */
+
+.slots-horizontal .graph-node::before {
+  left: 17px;
+  right: 17px;
+  top: auto;
+  bottom: 0;
+  width: auto;
+  height: 2.5px;
+  border-radius: 3px 3px 0 0;
+}
+.slots-horizontal .node-slot-strip {
+  width: 14px;
+  height: auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.slots-horizontal .node-slot-strip.input-row {
+  top: 1px;
+  bottom: 1px;
+  left: 2px;
+  right: auto;
+}
+.slots-horizontal .node-slot-strip.output-row {
+  top: 1px;
+  bottom: 1px;
+  right: 2px;
+  left: auto;
+}
+.slots-horizontal .node-slot {
+  flex: 0 0 13px;
+  width: 14px;
+  height: 13px;
+}
+.slots-horizontal .node-index {
+  top: 4px;
+  left: 18px;
+  right: auto;
+}
+.slots-horizontal .node-kind {
+  top: 4px;
+  left: 39px;
+  right: auto;
+  bottom: auto;
+}
+.slots-horizontal .node-title {
+  left: 18px;
+  right: 18px;
+  top: 17px;
+}
+.slots-horizontal .node-preview {
+  left: 18px;
+  right: 18px;
+  top: 33px;
+  height: 23px;
+  line-height: 11.5px;
+}
+.slots-horizontal .slot-triangle {
+  transform: rotate(-90deg);
+}
+.slots-horizontal .slot-out.is-empty:hover .slot-triangle,
+.slots-horizontal .slot-out.is-empty.is-linking .slot-triangle {
+  transform: translateX(1.2px) rotate(-90deg) scale(1.14);
+}
+.slots-horizontal .slot-out.is-occupied:hover .slot-triangle {
+  transform: translateX(0.8px) rotate(-90deg) scale(1.16);
+}
+
+@keyframes edgeFlow {
+  to {
+    stroke-dashoffset: -11;
+  }
+}
+@keyframes sourceGlow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 26%, transparent),
+      0 8px 16px -10px rgba(60, 68, 180, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 10%, transparent),
+      0 8px 16px -10px rgba(60, 68, 180, 0.4);
+  }
+}
+@keyframes slotLinkPulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 transparent);
+  }
+  50% {
+    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--kind-color) 80%, transparent));
+  }
+}
